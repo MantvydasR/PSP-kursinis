@@ -8,7 +8,7 @@ import lt.carrisk.domain.DefectSeverity;
 import lt.carrisk.domain.InvalidCarDataException;
 import lt.carrisk.domain.RiskAssessment;
 import lt.carrisk.domain.ServiceHistory;
-import lt.carrisk.repository.InMemoryEvaluationRepository;
+import lt.carrisk.repository.FileEvaluationRepository;
 import lt.carrisk.rules.AgeRule;
 import lt.carrisk.rules.DefectRule;
 import lt.carrisk.rules.MileageRule;
@@ -20,6 +20,8 @@ import lt.carrisk.service.RiskAssessmentService;
 import lt.carrisk.tenant.Tenant;
 import lt.carrisk.tenant.TenantRegistry;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Clock;
 import java.util.ArrayList;
 import java.util.List;
@@ -37,13 +39,18 @@ public class ConsoleApp {
 
     public static void main(String[] args) {
         Clock clock = Clock.systemDefaultZone();
+        Path dataFile = Path.of("evaluations.txt");
+        boolean firstRun = Files.notExists(dataFile);
+
         RiskAssessmentService assessmentService = new RiskAssessmentService(
                 new CarDataValidator(clock),
                 List.of(new MileageRule(), new AgeRule(clock), new ServiceHistoryRule(), new DefectRule()));
         CarEvaluationService service = new CarEvaluationService(
-                assessmentService, new InMemoryEvaluationRepository(), clock);
+                assessmentService, new FileEvaluationRepository(dataFile), clock);
 
-        SampleDataLoader.load(service);
+        if (firstRun) {
+            SampleDataLoader.load(service);
+        }
         new ConsoleApp(service).run();
     }
 

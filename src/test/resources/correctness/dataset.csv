@@ -1,0 +1,64 @@
+nr;aprasymas;profilis;metai;rida;istorija;defektai;laukiamas_balas;laukiamas_lygis
+1;Geras automobilis (I etapo įprastas atvejis);NUMATYTAS;2019;120000;FULL;-;0;LOW
+2;Lygiai 200 000 km - ridos taškų nėra;NUMATYTAS;2018;200000;FULL;-;0;LOW
+3;200 001 km - didelė rida;NUMATYTAS;2018;200001;FULL;-;3;LOW
+4;Lygiai 300 000 km - dar ne labai didelė;NUMATYTAS;2018;300000;FULL;-;3;LOW
+5;300 001 km - labai didelė rida;NUMATYTAS;2018;300001;FULL;-;5;LOW
+6;Lygiai 15 metų - amžiaus taškų nėra;NUMATYTAS;2011;190000;FULL;-;0;LOW
+7;16 metų - senas automobilis;NUMATYTAS;2010;195000;FULL;-;2;LOW
+8;Dalinė serviso istorija;NUMATYTAS;2019;100000;PARTIAL;-;2;LOW
+9;Serviso istorijos nėra;NUMATYTAS;2019;100000;NONE;-;4;LOW
+10;Nulinė rida;NUMATYTAS;2025;0;FULL;-;0;LOW
+11;Einamųjų metų automobilis;NUMATYTAS;2026;10;FULL;-;0;LOW
+12;Smulkūs defektai visose kategorijose;NUMATYTAS;2019;120000;FULL;ENGINE:MINOR,TRANSMISSION:MINOR,SUSPENSION:MINOR,BRAKES:MINOR,ELECTRICS:MINOR,BODY:MINOR;6;LOW
+13;Balas 6 - dar žema rizika;NUMATYTAS;2010;250000;FULL;BODY:MINOR;6;LOW
+14;Balas 7 - vidutinės rizikos riba;NUMATYTAS;2010;250000;FULL;BODY:MINOR,BRAKES:MINOR;7;MEDIUM
+15;Balas 12 - dar vidutinė rizika;NUMATYTAS;2019;320000;PARTIAL;ELECTRICS:MODERATE,BODY:MINOR,BRAKES:MINOR;12;MEDIUM
+16;Balas 13 - aukštos rizikos riba;NUMATYTAS;2019;320000;PARTIAL;ELECTRICS:MODERATE,BODY:MINOR,BRAKES:MINOR,SUSPENSION:MINOR;13;HIGH
+17;Variklis vidutinis (3 x 3);NUMATYTAS;2019;120000;FULL;ENGINE:MODERATE;9;MEDIUM
+18;Pavarų dėžė vidutinis (3 x 3);NUMATYTAS;2019;120000;FULL;TRANSMISSION:MODERATE;9;MEDIUM
+19;Važiuoklė vidutinis (2 x 3);NUMATYTAS;2019;120000;FULL;SUSPENSION:MODERATE;6;LOW
+20;Stabdžiai vidutinis (2 x 3);NUMATYTAS;2019;120000;FULL;BRAKES:MODERATE;6;LOW
+21;Elektronika vidutinis (1 x 3);NUMATYTAS;2019;120000;FULL;ELECTRICS:MODERATE;3;LOW
+22;Kebulas vidutinis (1 x 3);NUMATYTAS;2019;120000;FULL;BODY:MODERATE;3;LOW
+23;Variklis kritinis (3 x 5);NUMATYTAS;2019;120000;FULL;ENGINE:CRITICAL;15;HIGH
+24;Pavarų dėžė kritinis (3 x 5);NUMATYTAS;2019;120000;FULL;TRANSMISSION:CRITICAL;15;HIGH
+25;Stabdžiai kritinis (2 x 5);NUMATYTAS;2019;120000;FULL;BRAKES:CRITICAL;10;HIGH
+26;Kebulas kritinis - mažas balas, bet aukšta rizika;NUMATYTAS;2019;120000;FULL;BODY:CRITICAL;5;HIGH
+27;Elektronika kritinis - mažas balas, bet aukšta rizika;NUMATYTAS;2019;120000;FULL;ELECTRICS:CRITICAL;5;HIGH
+28;II etapo BMW E90;NUMATYTAS;2010;315000;PARTIAL;BRAKES:MINOR,BODY:MINOR;11;MEDIUM
+29;II etapo Audi Q7;NUMATYTAS;2007;250000;PARTIAL;BRAKES:MINOR,BODY:MINOR;9;MEDIUM
+30;Pavyzdinis VW Passat (+2 už didelę ridą be istorijos);NUMATYTAS;2012;285000;NONE;ENGINE:MODERATE,ELECTRICS:MINOR;19;HIGH
+31;Pavyzdinis Audi A4;NUMATYTAS;2018;200000;PARTIAL;SUSPENSION:MODERATE;8;MEDIUM
+32;Visi rodikliai blogiausi;NUMATYTAS;2000;400000;NONE;ENGINE:CRITICAL,TRANSMISSION:CRITICAL,SUSPENSION:CRITICAL,BRAKES:CRITICAL,ELECTRICS:CRITICAL,BODY:CRITICAL;73;HIGH
+33;Mišrūs defektai;NUMATYTAS;2015;180000;PARTIAL;SUSPENSION:MINOR,ELECTRICS:MODERATE;6;LOW
+34;Demonstracinis automobilis su numatytais nustatymais;NUMATYTAS;2016;180000;PARTIAL;BODY:MINOR;3;LOW
+35;Lygiai 150 000 km - ridos taškų nėra;GRIEZTAS;2018;150000;FULL;-;0;LOW
+36;150 001 km - didelė rida;GRIEZTAS;2018;150001;FULL;-;3;LOW
+37;250 001 km - labai didelė, balas 5 = vidutinė;GRIEZTAS;2018;250001;FULL;-;5;MEDIUM
+38;Lygiai 12 metų - amžiaus taškų nėra;GRIEZTAS;2014;100000;FULL;-;0;LOW
+39;13 metų - senas automobilis;GRIEZTAS;2013;110000;FULL;-;2;LOW
+40;Balas 4 - dar žema rizika;GRIEZTAS;2019;120000;NONE;-;4;LOW
+41;Demonstracinis automobilis su griežtais nustatymais;GRIEZTAS;2016;180000;PARTIAL;BODY:MINOR;6;MEDIUM
+42;Balas 9 - dar vidutinė rizika;GRIEZTAS;2019;160000;PARTIAL;SUSPENSION:MINOR,ELECTRICS:MODERATE;9;MEDIUM
+43;Balas 10 - aukštos rizikos riba;GRIEZTAS;2019;120000;FULL;ENGINE:MODERATE,BODY:MINOR;10;HIGH
+44;Kritinis defektas - aukšta rizika;GRIEZTAS;2019;100000;FULL;BODY:CRITICAL;5;HIGH
+45;Neigiama rida (I etapo klaidos atvejis);NUMATYTAS;2019;-1;FULL;-;-;KLAIDA
+46;Rida nenurodyta;NUMATYTAS;2019;;FULL;-;-;KLAIDA
+47;Ateities pagaminimo metai;NUMATYTAS;2027;10000;FULL;-;-;KLAIDA
+48;Ta pati defekto kategorija du kartus;NUMATYTAS;2019;120000;FULL;BODY:MINOR,BODY:MODERATE;-;KLAIDA
+49;Rida mažesnė nei įprasta (150 000 km = 62 % tikėtinos 240 000 km);NUMATYTAS;2010;150000;FULL;-;4;LOW
+50;Lygiai 80 % tikėtinos ridos - riba, taškų nėra;NUMATYTAS;2010;192000;FULL;-;2;LOW
+51;79 % tikėtinos ridos - jau mažesnė nei įprasta;NUMATYTAS;2010;191999;FULL;-;4;LOW
+52;1 metų automobilis - rida per metus netikrinama;NUMATYTAS;2025;1000;FULL;-;0;LOW
+53;2 metų automobilis su labai maža rida (16 % tikėtinos);NUMATYTAS;2024;5000;FULL;-;4;LOW
+54;Lygiai 50 000 km per metus - riba, taškų nėra;NUMATYTAS;2022;200000;FULL;-;0;LOW
+55;Intensyvus naudojimas (~52 500 km per metus);NUMATYTAS;2022;210000;FULL;-;5;LOW
+56;Didelė rida ir nėra istorijos - kombinacija +2;NUMATYTAS;2019;200001;NONE;-;9;MEDIUM
+57;Lygiai 200 000 km be istorijos - kombinacija netaikoma;NUMATYTAS;2019;200000;NONE;-;4;LOW
+58;Didelė rida ir dalinė istorija - kombinacija netaikoma;NUMATYTAS;2019;250000;PARTIAL;-;5;LOW
+59;Senas automobilis su labai maža rida (25 % tikėtinos);NUMATYTAS;2005;80000;FULL;-;6;LOW
+60;Griežti nustatymai: vidurkis 10 000 km, rida 70 % tikėtinos;GRIEZTAS;2016;70000;FULL;-;2;LOW
+61;Griežti nustatymai: didelė rida ir nėra istorijos;GRIEZTAS;2019;160000;NONE;-;9;MEDIUM
+62;Lygiai 50 % tikėtinos ridos - dar +2;NUMATYTAS;2010;120000;FULL;-;4;LOW
+63;49 % tikėtinos ridos - labai maža rida, +4;NUMATYTAS;2010;119999;FULL;-;6;LOW

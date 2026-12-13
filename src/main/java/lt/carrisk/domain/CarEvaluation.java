@@ -9,6 +9,10 @@ public record CarEvaluation(
         TenantId tenantId,
         Car car,
         RiskAssessment assessment,
-        LocalDateTime createdAt
+        LocalDateTime createdAt,
+        InspectionDetails details
 ) {
+    public CarEvaluation(long id, TenantId tenantId, Car car, RiskAssessment assessment, LocalDateTime createdAt) {
+        this(id, tenantId, car, assessment, createdAt, InspectionDetails.EMPTY);
+    }
 }

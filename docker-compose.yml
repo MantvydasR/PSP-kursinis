@@ -1,0 +1,36 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:?Nėra .env failo - nukopijuokite .env.example į .env}
+      MYSQL_USER: ${DB_USER:?Nėra .env failo}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Nėra .env failo}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Nėra .env failo}
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  app:
+    build: .
+    image: car-risk-evaluator:latest
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: on-failure
+    environment:
+      DB_URL: jdbc:mysql://db:3306/${DB_NAME}?allowPublicKeyRetrieval=true&useSSL=false
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      TOKEN_TTL_MINUTES: ${TOKEN_TTL_MINUTES:-480}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
+      INSTANCE_NAME: app-1
+      TZ: Europe/Vilnius
+    ports:
+      - "${APP_PORT:-8080}:8080"
+
+volumes:
+  db-data:

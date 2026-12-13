@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Automobilio pirkimo rizikos vertinimas</title>
+<style>
+  :root {
+    --bg: #f4f5f7; --card: #fff; --text: #1d2330; --muted: #667085; --line: #e3e6ec;
+    --accent: #1f5fbf; --accent-dark: #174a96;
+    --low: #1e7b4f; --low-bg: #e3f4ea; --med: #a86300; --med-bg: #fdf1dc; --high: #b42318; --high-bg: #fde8e6;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); font-size: 15px; }
+  header { background: var(--card); border-bottom: 1px solid var(--line); padding: 12px 24px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  header h1 { font-size: 17px; margin: 0; flex: 1; }
+  .who { color: var(--muted); font-size: 14px; }
+  .who b { color: var(--text); }
+  main { max-width: 1180px; margin: 0 auto; padding: 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; margin-bottom: 18px; }
+  .card h2 { font-size: 16px; margin: 0 0 14px; }
+  .grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+  textarea { width: 100%; padding: 8px 10px; border: 1px solid #cfd4dc; border-radius: 6px; font-size: 14px; font-family: inherit; resize: vertical; }
+  .section-label { font-size: 13px; font-weight: 600; color: var(--text); margin: 4px 0 8px; }
+  .result h4 { margin: 12px 0 4px; font-size: 14px; }
+  .actions-cell { white-space: nowrap; }
+  input, select { width: 100%; padding: 8px 10px; border: 1px solid #cfd4dc; border-radius: 6px; font-size: 14px; font-family: inherit; background: #fff; }
+  input:focus, select:focus { outline: 2px solid #bcd3f5; border-color: var(--accent); }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .defects { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  button { padding: 8px 14px; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent); color: #fff; font-size: 14px; cursor: pointer; font-family: inherit; }
+  button:hover { background: var(--accent-dark); }
+  button.secondary { background: #fff; color: var(--accent); }
+  button.secondary:hover { background: #eef3fb; }
+  button.danger { background: #fff; color: var(--high); border-color: #e9b4ae; padding: 4px 10px; font-size: 13px; }
+  button.danger:hover { background: var(--high-bg); }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .hint { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
+  .badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+  .LOW { color: var(--low); background: var(--low-bg); }
+  .MEDIUM { color: var(--med); background: var(--med-bg); }
+  .HIGH { color: var(--high); background: var(--high-bg); }
+  .role { background: #eef3fb; color: var(--accent); }
+  .result { margin-top: 14px; padding: 14px; border-radius: 8px; background: #f8f9fb; border: 1px solid var(--line); }
+  .score { font-size: 28px; font-weight: 700; margin-right: 10px; }
+  .error { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: var(--high-bg); color: var(--high); font-size: 14px; }
+  .error ul, .result ul { margin: 6px 0 0; padding-left: 20px; }
+  .ok { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: var(--low-bg); color: var(--low); font-size: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .log { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; max-height: 230px; overflow: auto; }
+  .log div { padding: 4px 0; border-bottom: 1px dashed var(--line); white-space: pre-wrap; word-break: break-word; }
+  .s2 { color: var(--low); } .s4 { color: var(--high); } .s5 { color: var(--high); }
+  #loginView { max-width: 440px; margin: 60px auto; }
+  .demo-users td { cursor: pointer; }
+  .demo-users tr:hover td { background: #f3f6fb; }
+  .hidden { display: none !important; }
+  code { background: #f1f3f6; padding: 1px 5px; border-radius: 4px; font-size: 13px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Naudoto automobilio pirkimo rizikos vertinimas</h1>
+  <div id="whoBox" class="who hidden">
+    <b id="whoOrg"></b> · <span id="whoName"></span> <span id="whoRole" class="badge role"></span>
+    · aptarnavo <code id="whoServer"></code>
+  </div>
+  <button id="logoutBtn" class="secondary hidden">Atsijungti</button>
+</header>
+
+<main>
+  <section id="loginView" class="card">
+    <h2>Prisijungimas</h2>
+    <form id="loginForm">
+      <div class="row" style="grid-template-columns: 1fr;">
+        <div><label for="username">Naudotojo vardas</label><input id="username" autocomplete="username" required></div>
+        <div><label for="password">Slaptažodis</label><input id="password" type="password" autocomplete="current-password" required></div>
+      </div>
+      <button type="submit">Prisijungti</button>
+    </form>
+    <div id="loginError"></div>
+    <p class="hint" style="margin-top:18px">Demonstraciniai naudotojai (paspauskite eilutę):</p>
+    <table class="demo-users">
+      <tr><th>Naudotojas</th><th>Slaptažodis</th><th>Organizacija</th><th>Rolė</th></tr>
+      <tr data-u="kaunas.admin" data-p="admin123"><td>kaunas.admin</td><td>admin123</td><td>Kauno auto patikra</td><td>Administratorius</td></tr>
+      <tr data-u="kaunas.vertintojas" data-p="vert123"><td>kaunas.vertintojas</td><td>vert123</td><td>Kauno auto patikra</td><td>Vertintojas</td></tr>
+      <tr data-u="vilnius.admin" data-p="admin123"><td>vilnius.admin</td><td>admin123</td><td>Vilniaus pirkėjų centras</td><td>Administratorius</td></tr>
+      <tr data-u="vilnius.vertintojas" data-p="vert123"><td>vilnius.vertintojas</td><td>vert123</td><td>Vilniaus pirkėjų centras</td><td>Vertintojas</td></tr>
+    </table>
+  </section>
+
+  <section id="appView" class="hidden">
+    <div class="grid">
+      <div class="card">
+        <h2>Naujas vertinimas</h2>
+        <form id="carForm">
+          <div class="section-label">Ataskaitos duomenys</div>
+          <div class="row">
+            <div><label for="clientName">Klientas</label><input id="clientName" placeholder="Vardas Pavardė"></div>
+            <div><label for="vehicleId">Valst. Nr. / VIN</label><input id="vehicleId"></div>
+          </div>
+          <div class="section-label">Automobilis</div>
+          <div class="row">
+            <div><label for="make">Markė</label><input id="make"></div>
+            <div><label for="model">Modelis</label><input id="model"></div>
+          </div>
+          <div class="row">
+            <div><label for="year">Pagaminimo metai</label><input id="year" type="number"></div>
+            <div><label for="mileage">Rida (km)</label><input id="mileage" type="number"></div>
+            <div><label for="price">Kaina (EUR)</label><input id="price" type="number" step="0.01"></div>
+            <div><label for="history">Serviso istorija</label>
+              <select id="history">
+                <option value="FULL">Pilna</option>
+                <option value="PARTIAL">Dalinė</option>
+                <option value="NONE">Nėra</option>
+              </select>
+            </div>
+          </div>
+          <label>Defektai pagal kategoriją</label>
+          <div class="defects" id="defects"></div>
+          <div style="margin-bottom:14px"><label for="notes">Vertintojo pastabos (įrašomos į ataskaitą)</label>
+            <textarea id="notes" rows="2"></textarea></div>
+          <div class="actions">
+            <button type="submit">Įvertinti</button>
+            <button type="button" class="secondary" id="fillDemo">Užpildyti pavyzdžiu</button>
+          </div>
+        </form>
+        <div id="evalOut"></div>
+      </div>
+
+      <div class="card">
+        <h2>Organizacijos nustatymai</h2>
+        <form id="settingsForm">
+          <div class="row" style="grid-template-columns: 1fr 1fr;">
+            <div><label for="sHigh">Didelė rida, kai &gt; (km)</label><input id="sHigh" type="number"></div>
+            <div><label for="sVeryHigh">Labai didelė rida, kai &gt; (km)</label><input id="sVeryHigh" type="number"></div>
+            <div><label for="sAge">Senas automobilis, kai &gt; (metų)</label><input id="sAge" type="number"></div>
+            <div></div>
+            <div><label for="sMedium">Vidutinė rizika nuo (tšk.)</label><input id="sMedium" type="number"></div>
+            <div><label for="sHighRisk">Aukšta rizika nuo (tšk.)</label><input id="sHighRisk" type="number"></div>
+            <div><label for="sLowKm">Vidutinė metinė rida (km per metus)</label><input id="sLowKm" type="number"></div>
+            <div><label for="sHighKm">Intensyvus naudojimas, kai &gt; (km per metus)</label><input id="sHighKm" type="number"></div>
+          </div>
+          <div class="actions">
+            <button type="submit">Išsaugoti</button>
+            <button type="button" class="secondary" id="resetSettings">Užpildyti numatytaisiais</button>
+          </div>
+          <p class="hint">Keisti gali tik administratorius. Pakeitimas taikomas tik šios organizacijos naujiems vertinimams.</p>
+        </form>
+        <div id="settingsOut"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="actions" style="justify-content: space-between; margin-bottom: 10px;">
+        <h2 style="margin:0">Organizacijos vertinimai</h2>
+        <button class="secondary" id="refreshList">Atnaujinti</button>
+      </div>
+      <table>
+        <thead><tr><th>ID</th><th>Automobilis</th><th class="num">Rida, km</th><th class="num">Balas</th><th>Rizika</th><th>Klientas</th><th>Priežastys</th><th>Sukurta</th><th></th></tr></thead>
+        <tbody id="list"></tbody>
+      </table>
+      <div id="listOut"></div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Vertinimas pagal ID</h2>
+        <div class="actions">
+          <input id="lookupId" type="number" min="1" placeholder="ID" style="width:110px">
+          <button id="lookupBtn" class="secondary">Peržiūrėti</button>
+          <button id="lookupDeleteBtn" class="danger" style="padding:8px 14px">Ištrinti</button>
+        </div>
+        <p class="hint">Įveskite kitos organizacijos vertinimo ID – serveris atsakys „nerastas“.</p>
+        <div id="lookupOut"></div>
+      </div>
+      <div class="card">
+        <h2>API užklausų žurnalas</h2>
+        <div id="log" class="log"></div>
+        <p class="hint">Tokenas laikomas tik naršyklėje (sessionStorage) ir siunčiamas su kiekviena užklausa.
+          <a href="#" id="copyToken">Kopijuoti tokeną</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const CATEGORIES = [
+  ['ENGINE', 'Variklis'], ['TRANSMISSION', 'Pavarų dėžė / sankaba'], ['SUSPENSION', 'Važiuoklė / pakaba'],
+  ['BRAKES', 'Stabdžiai'], ['ELECTRICS', 'Elektronika'], ['BODY', 'Kebulas']
+];
+const SEVERITIES = [['', 'Nėra'], ['MINOR', 'Smulkus'], ['MODERATE', 'Vidutinis'], ['CRITICAL', 'Kritinis']];
+let token = sessionStorage.getItem('token');
+let defaults = null;
+
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = id => $(id).value === '' ? null : Number($(id).value);
+
+async function api(method, url, body) {
+  const headers = {};
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  const res = await fetch(url, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  const text = await res.text();
+  let data = null;
+  if (text) { try { data = JSON.parse(text); } catch { data = text; } }
+  log(method, url, res.status, data);
+  if (res.status === 401 && !url.startsWith('/api/auth/')) {
+    logout(false);
+    showError($('loginError'), data, 'Reikia prisijungti iš naujo');
+  }
+  return { status: res.status, ok: res.ok, data };
+}
+
+function log(method, url, status, data) {
+  const line = document.createElement('div');
+  const msg = data && data.error ? ' – ' + data.error : '';
+  line.innerHTML = `<span class="s${String(status)[0]}">${status}</span> ${esc(method)} ${esc(url)}${esc(msg)}`;
+  $('log').prepend(line);
+}
+
+function showError(target, data, fallback) {
+  const details = data && data.details && data.details.length
+    ? '<ul>' + data.details.map(d => `<li>${esc(d)}</li>`).join('') + '</ul>' : '';
+  target.innerHTML = `<div class="error"><b>${esc((data && data.error) || fallback)}</b>${details}</div>`;
+}
+
+const levelBadge = (level, label) => `<span class="badge ${esc(level)}">${esc(label)}</span>`;
+
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('loginError').innerHTML = '';
+  const r = await api('POST', '/api/auth/login', { username: $('username').value.trim(), password: $('password').value });
+  if (!r.ok) { showError($('loginError'), r.data, 'Prisijungti nepavyko'); return; }
+  token = r.data.token;
+  sessionStorage.setItem('token', token);
+  showApp(r.data.user, r.data.servedBy);
+});
+
+document.querySelectorAll('.demo-users tr[data-u]').forEach(tr => tr.addEventListener('click', () => {
+  $('username').value = tr.dataset.u; $('password').value = tr.dataset.p;
+}));
+
+async function logout(callServer) {
+  if (callServer && token) await api('POST', '/api/auth/logout');
+  token = null;
+  sessionStorage.removeItem('token');
+  $('appView').classList.add('hidden'); $('whoBox').classList.add('hidden'); $('logoutBtn').classList.add('hidden');
+  $('loginView').classList.remove('hidden');
+}
+$('logoutBtn').addEventListener('click', () => logout(true));
+
+function showApp(user, servedBy) {
+  $('whoOrg').textContent = user.organizationName;
+  $('whoName').textContent = user.fullName;
+  $('whoRole').textContent = user.roleLabel;
+  $('whoServer').textContent = servedBy;
+  $('loginView').classList.add('hidden');
+  $('appView').classList.remove('hidden'); $('whoBox').classList.remove('hidden'); $('logoutBtn').classList.remove('hidden');
+  $('evalOut').innerHTML = ''; $('settingsOut').innerHTML = ''; $('lookupOut').innerHTML = '';
+  loadList(); loadSettings();
+}
+
+$('defects').innerHTML = CATEGORIES.map(([code, label]) =>
+  `<div><label for="d_${code}">${label}</label><select id="d_${code}">` +
+  SEVERITIES.map(([v, l]) => `<option value="${v}">${l}</option>`).join('') + '</select></div>').join('');
+
+$('fillDemo').addEventListener('click', () => {
+  $('make').value = 'Audi'; $('model').value = 'A6'; $('year').value = 2016; $('mileage').value = 180000;
+  $('price').value = 9500; $('history').value = 'PARTIAL';
+  $('clientName').value = 'Jonas Jonaitis'; $('vehicleId').value = 'ABC123';
+  $('notes').value = 'Kebulo įbrėžimas ant galinio bamperio.';
+  CATEGORIES.forEach(([c]) => $('d_' + c).value = c === 'BODY' ? 'MINOR' : '');
+});
+
+$('carForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const car = {
+    make: $('make').value.trim(), model: $('model').value.trim(),
+    year: num('year'), mileageKm: num('mileage'), priceEur: num('price'),
+    serviceHistory: $('history').value,
+    defects: CATEGORIES.filter(([c]) => $('d_' + c).value).map(([c]) => ({ category: c, severity: $('d_' + c).value })),
+    clientName: $('clientName').value.trim(), vehicleId: $('vehicleId').value.trim(), notes: $('notes').value.trim()
+  };
+  const r = await api('POST', '/api/evaluations', car);
+  if (!r.ok) { showError($('evalOut'), r.data, 'Vertinimas neatliktas'); return; }
+  $('evalOut').innerHTML = renderResult(r.data, 'Vertinimas išsaugotas (ID ' + r.data.id + ')');
+  bindReportButtons($('evalOut'));
+  loadList();
+});
+
+function renderResult(ev, title) {
+  const reasons = ev.reasons.length
+    ? '<ul>' + ev.reasons.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>'
+    : '<p class="hint">Reikšmingų rizikų nenustatyta.</p>';
+  const recs = (ev.recommendations || []).length
+    ? '<h4>Rekomendacijos</h4><ul>' + ev.recommendations.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>'
+    : '';
+  const client = ev.clientName ? `Klientas: ${esc(ev.clientName)}${ev.vehicleId ? ' · ' + esc(ev.vehicleId) : ''} · ` : '';
+  return `<div class="result"><div class="hint">${esc(title)}</div>
+    <div style="margin:6px 0"><span class="score">${ev.score} tšk.</span>${levelBadge(ev.riskLevel, ev.riskLevelLabel + ' rizika')}</div>
+    <div>${esc(ev.make)} ${esc(ev.model)} (${esc(ev.year)}), ${esc(ev.mileageKm)} km, serviso istorija: ${esc(ev.serviceHistoryLabel)}</div>
+    <div class="hint">${client}Vertintojas: ${esc(ev.inspectorName || '–')}</div>
+    <h4>Priežastys</h4>${reasons}${recs}
+    <div class="actions" style="margin-top:12px"><button class="secondary" data-report="${ev.id}">Atsisiųsti ataskaitą (.txt)</button></div></div>`;
+}
+
+async function loadList() {
+  const r = await api('GET', '/api/evaluations');
+  if (!r.ok) return;
+  $('listOut').innerHTML = '';
+  $('list').innerHTML = r.data.length === 0 ? '<tr><td colspan="9" class="hint">Vertinimų nėra.</td></tr>' :
+    r.data.map(ev => `<tr>
+      <td>${ev.id}</td><td>${esc(ev.make)} ${esc(ev.model)} (${esc(ev.year)})</td>
+      <td class="num">${esc(ev.mileageKm)}</td><td class="num">${ev.score}</td>
+      <td>${levelBadge(ev.riskLevel, ev.riskLevelLabel)}</td>
+      <td style="font-size:13px">${esc(ev.clientName || '–')}</td>
+      <td style="font-size:13px">${ev.reasons.map(esc).join('<br>') || '–'}</td>
+      <td style="font-size:13px">${esc((ev.createdAt || '').replace('T', ' ').slice(0, 16))}</td>
+      <td class="actions-cell"><button class="secondary" data-report="${ev.id}" style="padding:4px 10px;font-size:13px">Ataskaita</button>
+        <button class="danger" data-del="${ev.id}">Ištrinti</button></td></tr>`).join('');
+  bindReportButtons($('list'));
+  document.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => removeEvaluation(b.dataset.del, $('listOut'))));
+}
+$('refreshList').addEventListener('click', loadList);
+
+function bindReportButtons(container) {
+  container.querySelectorAll('[data-report]').forEach(b => b.addEventListener('click', () => downloadReport(b.dataset.report)));
+}
+
+async function downloadReport(id) {
+  const url = '/api/evaluations/' + id + '/report';
+  const res = await fetch(url, { headers: { 'Authorization': 'Bearer ' + token } });
+  if (!res.ok) {
+    let data = null; try { data = await res.json(); } catch {}
+    log('GET', url, res.status, data);
+    showError($('listOut'), data, 'Ataskaitos atsisiųsti nepavyko');
+    return;
+  }
+  log('GET', url, res.status, null);
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(await res.blob());
+  link.download = 'ataskaita-' + id + '.txt';
+  document.body.appendChild(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+async function removeEvaluation(id, target) {
+  const r = await api('DELETE', '/api/evaluations/' + id);
+  if (r.status === 204) { target.innerHTML = `<div class="ok">Vertinimas #${esc(id)} ištrintas.</div>`; loadList(); }
+  else showError(target, r.data, 'Ištrinti nepavyko');
+}
+
+$('lookupBtn').addEventListener('click', async () => {
+  const id = $('lookupId').value;
+  if (!id) return;
+  const r = await api('GET', '/api/evaluations/' + id);
+  if (r.ok) { $('lookupOut').innerHTML = renderResult(r.data, 'Vertinimas #' + r.data.id); bindReportButtons($('lookupOut')); }
+  else showError($('lookupOut'), r.data, 'Nepavyko');
+});
+$('lookupDeleteBtn').addEventListener('click', () => { if ($('lookupId').value) removeEvaluation($('lookupId').value, $('lookupOut')); });
+
+const SETTINGS_FIELDS = [['sHigh', 'highMileageKm'], ['sVeryHigh', 'veryHighMileageKm'], ['sAge', 'maxCarAgeYears'],
+  ['sMedium', 'mediumRiskFrom'], ['sHighRisk', 'highRiskFrom'], ['sLowKm', 'expectedKmPerYear'], ['sHighKm', 'highKmPerYear']];
+
+function fillSettings(s) { SETTINGS_FIELDS.forEach(([id, key]) => $(id).value = s[key]); }
+
+async function loadSettings() {
+  const r = await api('GET', '/api/settings');
+  if (r.ok) { defaults = r.data.defaults; fillSettings(r.data.settings); }
+}
+
+$('settingsForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const body = {};
+  SETTINGS_FIELDS.forEach(([id, key]) => body[key] = num(id) ?? 0);
+  const r = await api('PUT', '/api/settings', body);
+  if (r.ok) { fillSettings(r.data.settings); $('settingsOut').innerHTML = '<div class="ok">Nustatymai išsaugoti.</div>'; }
+  else { showError($('settingsOut'), r.data, 'Nustatymų pakeisti nepavyko'); loadSettings(); }
+});
+$('resetSettings').addEventListener('click', () => { if (defaults) fillSettings(defaults); });
+
+$('copyToken').addEventListener('click', e => {
+  e.preventDefault();
+  if (token) navigator.clipboard.writeText(token).then(() => log('INFO', 'tokenas nukopijuotas', 200, null));
+});
+
+(async () => {
+  if (!token) return;
+  const r = await api('GET', '/api/me');
+  if (r.ok) showApp(r.data.user, r.data.servedBy);
+})();
+</script>
+</body>
+</html>

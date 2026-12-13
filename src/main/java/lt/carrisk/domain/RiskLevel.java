@@ -5,8 +5,8 @@ public enum RiskLevel {
     MEDIUM("Vidutinė"),
     HIGH("Aukšta");
 
-    private static final int MEDIUM_THRESHOLD = 7;
-    private static final int HIGH_THRESHOLD = 13;
+    public static final int MEDIUM_THRESHOLD = 7;
+    public static final int HIGH_THRESHOLD = 13;
 
     private final String label;
 
@@ -19,10 +19,14 @@ public enum RiskLevel {
     }
 
     public static RiskLevel fromScore(int score) {
-        if (score >= HIGH_THRESHOLD) {
+        return fromScore(score, MEDIUM_THRESHOLD, HIGH_THRESHOLD);
+    }
+
+    public static RiskLevel fromScore(int score, int mediumFrom, int highFrom) {
+        if (score >= highFrom) {
             return HIGH;
         }
-        if (score >= MEDIUM_THRESHOLD) {
+        if (score >= mediumFrom) {
             return MEDIUM;
         }
         return LOW;
